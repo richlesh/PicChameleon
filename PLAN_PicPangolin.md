@@ -32,19 +32,25 @@ New project, empty dir at `$GC/PicPangolin`, `git init -b main`, no remote. Comm
 
 ## Task checklist
 - [x] Write PLAN, commit first
-- [ ] Scaffold package.json, .gitignore, `npm install` (electron, sharp, tesseract.js, heic-convert, electron-builder); confirm sharp darwin-arm64 prebuilt works
-- [ ] processor.js core: input expansion, template/conflict, resize, convert/compress, strip
-- [ ] watermark.js (text, image, tiling)
-- [ ] ocr.js (CLI + tesseract.js)
-- [ ] HEIC input
-- [ ] Unit tests (node:test) + generated image verification
-- [ ] Electron main.js, config-paths, settings, license stub, about, splash
-- [ ] index.html + styles.css (profiles | pipeline | files, preview, progress, report, undo)
-- [ ] Placeholder icons, sign/build scripts, afterPack
-- [ ] README, UserGuide.textbundle placeholder
-- [ ] Version 0.1.0 grep pass (own commit)
-- [ ] Headless launch check, syntax check
-- [ ] Final PLAN update
+- [x] Scaffold package.json, .gitignore, `npm install` (electron, sharp, tesseract.js, heic-convert, electron-builder); confirm sharp darwin-arm64 prebuilt works
+- [x] processor.js core: input expansion, template/conflict, resize, convert/compress, strip
+- [x] watermark.js (text, image, tiling)
+- [x] ocr.js (CLI + tesseract.js)
+- [x] HEIC input
+- [x] Unit tests (node:test) + generated image verification
+- [x] Electron main.js, config-paths, settings, license stub, about, splash
+- [x] index.html + styles.css (profiles | pipeline | files, preview, progress, report, undo)
+- [x] Placeholder icons, sign/build scripts, afterPack
+- [x] README, UserGuide.textbundle placeholder
+- [x] Version 0.1.0 grep pass (own commit)
+- [x] Headless launch check, syntax check
+- [x] Final PLAN update
+
+## Status (final, 2026-12-31)
+All boxes done. Version 0.1.0 is the single value in package.json (about/splash read it at runtime); README, UserGuide and package-lock already say 0.1.0, so no separate bump commit was needed.
+Verified: `npm install` (sharp 0.35.6 prebuilt darwin-arm64 incl. AVIF/GIF encode, tesseract.js 7, heic-convert); `npm test` 15/15 pass (formats matrix, resize/compress, conflicts, strip EXIF/GPS/orientation, text/image/tiled watermark, undo, replace originals + backup, OCR via CLI, HEIC via sips-made sample); tesseract.js engine checked by a manual script (txt + PDF); Electron smoke run (`--no-sandbox --disable-gpu`, PICPANGOLIN_SMOKE=1) built the UI (7 cards), planned 3 files and ran the pipeline over IPC with 0 errors; all inline/html scripts syntax-checked.
+Not verified: GUI interaction by hand (drag/drop, dialogs, menus), electron-builder packaging/signing, Windows/Linux, AVIF/TIFF GPS-only scrub (falls back to full EXIF strip), tesseract.js inside the packaged app, large-batch performance.
+UI note: renderer code is split into ui-schema.js / ui-main.js / ui-run.js (classic scripts sharing one scope) instead of one 1800-line index.html.
 
 ## Verification
 `npm install`; `npm test` (node:test with generated JPEG/PNG/WebP/AVIF/TIFF/GIF images incl. EXIF/GPS); manual script run of the full pipeline on generated images; `node --check` on all js and the inline scripts in html; launch Electron with a smoke flag (`PICPANGOLIN_SMOKE=1`) that loads the window, exercises one IPC, quits.
