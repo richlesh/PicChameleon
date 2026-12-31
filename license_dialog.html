@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>License Key</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, sans-serif;
+      background: #1e1e1e;
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    h1 { font-size: 16px; font-weight: 600; }
+
+    p { font-size: 14px; color: #aaa; }
+
+    label { font-size: 14px; color: #aaa; align-self: flex-start; }
+
+    input {
+      width: 100%;
+      background: #3a3a3c;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    #license-input { font-family: monospace; text-align: center; }
+    input:focus { border-color: #0a84ff; }
+    input.invalid { border-color: #ff453a; }
+    #save-btn:disabled { background: #444; cursor: default; }
+
+    a { color: #4da3ff; text-decoration: none; font-size: 14px; }
+    a:hover { text-decoration: underline; }
+
+    .buttons { display: flex; gap: 10px; width: 100%; }
+
+    button {
+      flex: 1;
+      padding: 7px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #save-btn   { background: #008800; color: #fff; }
+    #save-btn:not(:disabled):hover { background: #00cc00; }
+    #cancel-btn { background: #3a3a3c; color: #e0e0e0; }
+    #cancel-btn:hover { background: #4a4a4e; }
+  </style>
+</head>
+<body>
+  <h1>License Key</h1>
+  <p>Licensing is not enabled in this pre-release build (0.1.0). All features are unlocked.</p>
+  <!-- TODO(license): restore the name + key entry form from RenameCheetah's license_dialog.html and
+       wire "license-save" in main.js once utilities.js has a real isValidLicense(). -->
+  <a id="donate-link" href="https://glowingcat.com/PicPangolin.html">Donate at Glowing Cat Software.</a>
+  <div class="buttons">
+    <button id="cancel-btn">OK</button>
+  </div>
+  <script>
+    const { ipcRenderer } = require("electron");
+    document.getElementById("donate-link").addEventListener("click", e => {
+      e.preventDefault();
+      ipcRenderer.invoke("open-external", "https://glowingcat.com/PicPangolin.html");
+    });
+    document.getElementById("cancel-btn").addEventListener("click", () => ipcRenderer.invoke("license-cancel"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Enter") ipcRenderer.invoke("license-cancel"); });
+  </script>
+</body>
+</html>
