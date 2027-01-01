@@ -135,6 +135,13 @@ function renderSteps() {
     card.append(head, body);
     list.append(card);
   }
+  // Input card (always on): how vector/page files are rendered
+  const inCard = el("div", { className: "step-card enabled", id: "input-card" });
+  const inBody = el("div", { className: "step-fields" });
+  const inRebuild = rerender => { jobChanged(); if (rerender) fillFields(inBody, INPUT, j.input, inRebuild); };
+  fillFields(inBody, INPUT, j.input, inRebuild);
+  inCard.append(el("div", { className: "step-head" }, "Input"), inBody);
+  list.append(inCard);
   // Output card (always on)
   const o = j.output;
   const card = el("div", { className: "step-card enabled", id: "output-card" });
@@ -172,6 +179,11 @@ async function doPlan() {
 function setStatus(t) { document.getElementById("status-text").textContent = t; }
 
 function afterCell(r, est, p) {
+  if (p && p.ocrOnly) {
+    if (r && r.result === "ok" && r.ocr && !r.ocr.files.length) return { text: "no text found (nothing written)", cls: "skip" };
+    if (r && r.result === "ok") return { text: `text only · ${fmtBytes(r.bytesOut)} · ${r.ocr ? r.ocr.chars : 0} chars`, cls: "" };
+    if (!r || r.result !== "error" && r.result !== "skipped") return { text: "text only (no image)", cls: "" };
+  }
   if (r && r.result === "ok") return { text: `${fmtDims(r.width, r.height)} · ${fmtBytes(r.bytesOut)} <span class="saved">${(100 - 100 * r.bytesOut / r.bytesIn).toFixed(0)}%</span>`, cls: "" };
   if (r && r.result === "error") return { text: esc(r.error), cls: "err" };
   if (r && r.result === "skipped") return { text: "skipped (exists)", cls: "skip" };
@@ -190,7 +202,7 @@ function renderTable() {
   tbody.innerHTML = rows.map(({ f, p }, i) => {
     const bg = i % 2 ? config.rowColorOdd || "#1a1a1a" : config.rowColorEven || "#000";
     const a = afterCell(results.get(f.path), estimates.get(f.path), p);
-    let cls = a.cls, nn = p ? path.basename(p.output) : "";
+    let cls = a.cls, nn = p ? (p.outputs || [p.output]).map(o => path.basename(o)).join(", ") : "";
     if (p && p.status === "skip") { nn += " (skip: exists)"; cls = cls || "skip"; }
     if (p && p.status === "overwrite") nn += " (overwrites)";
     if (p && p.unreadable) { nn = "unreadable"; cls = "err"; }

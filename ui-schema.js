@@ -51,9 +51,9 @@ const STEPS = [
     { k: "withoutEnlargement", l: "Enlarge", t: "check", text: "Never enlarge small images" },
   ] },
   { key: "convert", title: "Convert / Compress", fields: [
-    { k: "format", l: "Format", t: "select", o: [["keep", "Keep original"], ["jpeg", "JPEG"], ["png", "PNG"], ["webp", "WebP"], ["avif", "AVIF"], ["tiff", "TIFF"], ["gif", "GIF"]] },
+    { k: "format", l: "Format", t: "select", o: [["keep", "Keep original"], ["jpeg", "JPEG"], ["png", "PNG"], ["webp", "WebP"], ["avif", "AVIF"], ["tiff", "TIFF"], ["gif", "GIF"], ["jp2", "JPEG 2000"]] },
     { k: "quality", l: "Quality", t: "range", min: 1, max: 100, show: s => s.format !== "gif" && s.format !== "keep" },
-    { k: "lossless", l: "Lossless", t: "check", text: "Lossless (WebP/AVIF)", show: s => ["webp", "avif"].includes(s.format) },
+    { k: "lossless", l: "Lossless", t: "check", text: "Lossless (WebP/AVIF/JPEG 2000)", show: s => ["webp", "avif", "jp2"].includes(s.format) },
     { k: "progressive", l: "Progressive", t: "check", text: "Progressive JPEG", show: s => s.format === "jpeg" },
     { k: "background", l: "Background", t: "color", show: s => s.format === "jpeg" },
     { hint: "PNG quality below 100 uses a smaller 256-colour palette.", show: s => s.format === "png" },
@@ -87,6 +87,11 @@ const STEPS = [
     { k: "engine", l: "Engine", t: "select", o: [["auto", "Auto (tesseract CLI, else built-in)"], ["cli", "tesseract CLI only"], ["js", "Built-in tesseract.js"]] },
     { hint: "Language codes: eng, deu, fra, or eng+deu. The built-in engine downloads language data on first use." },
   ] },
+];
+const INPUT = [
+  { k: "dpi", l: "PDF/SVG DPI", t: "number", min: 10, max: 1200 },
+  { k: "page", l: "PDF/PS page", t: "number", min: 1, max: 9999 },
+  { hint: "Applies to SVG, PDF and PostScript files. PDF and PostScript need Ghostscript." },
 ];
 const OUTPUT = [
   { k: "mode", l: "Save to", t: "select", o: [["subfolder", "Subfolder next to originals"], ["same", "Same folder"], ["custom", "Custom folder"]], disabledIf: o => o.replaceOriginals },

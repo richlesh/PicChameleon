@@ -156,6 +156,47 @@ test("OCR via tesseract CLI writes sidecar .txt and searchable .pdf", { skip: !c
   const it = r.items[0]; assert.equal(it.ocr.engine, "tesseract-cli");
   assert.match(fs.readFileSync(it.output.replace(/\.\w+$/, ".txt"), "utf8"), /Chameleon/i);
   assert.equal(fs.readFileSync(it.output.replace(/\.\w+$/, ".pdf")).subarray(0, 4).toString(), "%PDF");
+  // OCR was the only step, so no image is written next to the sidecars.
+  assert.deepEqual(fs.readdirSync(path.dirname(it.output)).sort(), ["text.pdf", "text.txt"]);
+  assert.equal(it.bytesOut, fs.statSync(it.output).size + fs.statSync(it.output.replace(/\.txt$/, ".pdf")).size);
+});
+
+test("OCR finds no text: no empty .txt/.pdf is written", { skip: !cli && "tesseract CLI not installed" }, async () => {
+  const d = tmpDir(), f = path.join(d, "blank.png");
+  await sharp({ create: { width: 300, height: 200, channels: 3, background: "#ffffff" } }).png().toFile(f);
+  const only = await run([f], { steps: { ocr: { enabled: true, txt: true, pdf: true, engine: "cli" } } });
+  assert.equal(only.items[0].result, "ok");
+  assert.deepEqual(only.items[0].ocr.files, []);
+  assert.ok(!fs.existsSync(path.join(d, "PicChameleon")) || fs.readdirSync(path.join(d, "PicChameleon")).length === 0);
+  // With another step on, the image is still written but the empty sidecars are not.
+  const withImg = await run([f], { steps: { strip: { enabled: true }, ocr: { enabled: true, txt: true, pdf: true, engine: "cli" } }, output: { subfolder: "img" } });
+  assert.deepEqual(fs.readdirSync(path.join(d, "img")), ["blank.png"]);
+  assert.ok(withImg.items[0].warnings.some((w) => /no text/.test(w)));
+});
+
+test("OCR-only plan: sidecar names only, shared base on conflict, PDF input never overwritten", async () => {
+  const d = tmpDir(), f = path.join(d, "scan.png");
+  await makeImage(f, { format: "png" });
+  const out = path.join(d, "PicChameleon");
+  fs.mkdirSync(out); fs.writeFileSync(path.join(out, "scan.pdf"), "old");
+  const job = { steps: { ocr: { enabled: true, txt: true, pdf: true } } };
+  assert.equal(P.isOcrOnly(P.mergeJob(job)), true);
+  assert.equal(P.isOcrOnly(P.mergeJob({ steps: { ocr: { enabled: true }, resize: { enabled: true } } })), false);
+  let [e] = await P.planJob(P.expandInputs([f]), job);
+  assert.equal(e.ocrOnly, true);
+  assert.deepEqual(e.outputs.map((o) => path.basename(o)), ["scan-1.txt", "scan-1.pdf"]);
+  [e] = await P.planJob(P.expandInputs([f]), { ...job, steps: { ocr: { enabled: true, txt: true, pdf: false } } });
+  assert.deepEqual(e.outputs.map((o) => path.basename(o)), ["scan.txt"]);
+  [e] = await P.planJob(P.expandInputs([f]), { ...job, output: { conflict: "skip" } });
+  assert.equal(e.status, "skip");
+  // A PDF input written as a searchable PDF into the same folder must not replace itself.
+  const pdfIn = path.join(d, "doc.pdf"); fs.writeFileSync(pdfIn, "%PDF-1.4");
+  [e] = await P.planJob([{ path: pdfIn, root: d }], { ...job, output: { mode: "same", conflict: "overwrite" } });
+  assert.deepEqual(e.outputs.map((o) => path.basename(o)), ["doc-1.txt", "doc-1.pdf"]);
+  // Estimate does not run OCR or write anything.
+  const est = await P.estimateFile((await P.planJob(P.expandInputs([f]), job))[0], job);
+  assert.equal(est.bytesOut, null);
+  assert.deepEqual(fs.readdirSync(out), ["scan.pdf"]);
 });
 
 test("HEIC input is decoded", { skip: process.platform !== "darwin" && "sips (macOS) needed to make a HEIC sample" }, async () => {
@@ -165,4 +206,78 @@ test("HEIC input is decoded", { skip: process.platform !== "darwin" && "sips (ma
   const r = await run([h], { steps: { convert: { enabled: true, format: "webp", quality: 70 } } });
   assert.equal(r.summary.errors, 0, JSON.stringify(r.items[0].error));
   assert.equal((await sharp(r.items[0].output).metadata()).width, 160);
+});
+
+// ---- SVG / PDF / PostScript input ----
+const { findGhostscript } = require("../lib/vector");
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#3366cc"/></svg>';
+const PS = "%!PS\n<< /PageSize [144 72] >> setpagedevice\n0 0 1 setrgbcolor 0 0 144 72 rectfill showpage\n0 1 0 setrgbcolor 0 0 144 72 rectfill showpage\n";
+
+test("SVG input renders at the chosen DPI and converts", async () => {
+  const d = tmpDir(), f = path.join(d, "logo.svg");
+  fs.writeFileSync(f, SVG);
+  const job = { steps: { convert: { enabled: true, format: "webp", quality: 80 } }, input: { dpi: 144 } };
+  const plan = await P.planJob(P.expandInputs([f]), job);
+  assert.equal(plan[0].beforeWidth, 400);
+  const rep = await run([f], job);
+  assert.equal(rep.summary.processed, 1);
+  const m = await sharp(rep.items[0].output).metadata();
+  assert.equal(m.format, "webp"); assert.equal(m.width, 400);
+});
+
+test("SVG with Convert off is written as PNG", async () => {
+  const d = tmpDir(), f = path.join(d, "a.svg");
+  fs.writeFileSync(f, SVG);
+  const rep = await run([f], { steps: { strip: { enabled: true } } });
+  assert.match(rep.items[0].output, /a\.png$/);
+});
+
+test("PS and PDF input: page selection (needs Ghostscript)", { skip: !findGhostscript() && "Ghostscript not installed" }, async () => {
+  const d = tmpDir(), ps = path.join(d, "two.ps"), pdf = path.join(d, "two.pdf");
+  fs.writeFileSync(ps, PS);
+  execFileSync(findGhostscript(), ["-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pdfwrite", "-sOutputFile=" + pdf, ps]);
+  for (const f of [ps, pdf]) {
+    const rep = await run([f], { steps: { convert: { enabled: true, format: "png", quality: 100 } }, input: { dpi: 72, page: 2 } });
+    assert.equal(rep.summary.processed, 1, rep.items[0].error);
+    const { data, info } = await sharp(rep.items[0].output).raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, 144);
+    assert.ok(data[1] > 200 && data[0] < 50, "page 2 should be green");
+    const bad = await run([f], { steps: { convert: { enabled: true, format: "png" } }, input: { dpi: 72, page: 9 }, output: { conflict: "overwrite" } });
+    assert.equal(bad.summary.errors, 1);
+  }
+});
+
+// ---- JPEG 2000 ----
+test("JPEG 2000: lossless round trip, lossy size, alpha, and .j2k input", async () => {
+  const d = tmpDir(), src = path.join(d, "a.png");
+  await makeImage(src, { width: 160, height: 120, format: "png" });
+  const lossless = await run([src], { steps: { convert: { enabled: true, format: "jp2", lossless: true } }, output: { subfolder: "ll" } });
+  const out = lossless.items[0].output;
+  assert.equal(lossless.summary.processed, 1, lossless.items[0].error);
+  assert.match(out, /a\.jp2$/);
+  const head = fs.readFileSync(out);
+  assert.equal(head.toString("latin1", 4, 8), "jP  ");
+  assert.deepEqual(require("../lib/jp2").readJp2Dims(out), { width: 160, height: 120 });
+
+  // Decode it back (JP2 input) and compare pixels with the source.
+  const back = await run([out], { steps: { convert: { enabled: true, format: "png", quality: 100 } }, output: { subfolder: "back" } });
+  assert.equal(back.summary.processed, 1, back.items[0].error);
+  const a = await sharp(src).raw().toBuffer(), b = await sharp(back.items[0].output).removeAlpha().raw().toBuffer();
+  assert.ok(a.equals(b), "lossless JP2 should reproduce the source pixels");
+
+  const lossy = await run([src], { steps: { convert: { enabled: true, format: "jp2", quality: 50 } }, output: { subfolder: "lossy" } });
+  assert.ok(lossy.items[0].bytesOut < lossless.items[0].bytesOut / 3);
+
+  // Alpha survives (cdef box) and a bare .j2k codestream is accepted as input.
+  const al = path.join(d, "al.png");
+  await makeImage(al, { width: 64, height: 64, format: "png", alpha: true });
+  const ra = await run([al], { steps: { convert: { enabled: true, format: "jp2", lossless: true } }, output: { subfolder: "alpha" } });
+  const jp2 = fs.readFileSync(ra.items[0].output);
+  assert.ok(jp2.includes("cdef", 0, "latin1"));
+  const j2k = path.join(d, "raw.j2k");
+  fs.writeFileSync(j2k, jp2.subarray(jp2.indexOf("jp2c", 0, "latin1") + 4));
+  const rk = await run([j2k], { steps: { convert: { enabled: true, format: "png", quality: 100 } }, output: { subfolder: "k" } });
+  assert.equal(rk.summary.processed, 1, rk.items[0].error);
+  const m = await sharp(rk.items[0].output).metadata();
+  assert.equal(m.width, 64); assert.equal(m.channels, 4);
 });

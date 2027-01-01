@@ -82,6 +82,12 @@
     <button class="browse-btn" id="browse-tesseract">Browse…</button>
   </div>
 
+  <label for="gs-path">Ghostscript Executable Path <small>(needed for PDF and PostScript input; leave empty to autodetect)</small></label>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <input type="text" id="gs-path" placeholder="Auto-detect" style="margin-bottom:0">
+    <button class="browse-btn" id="browse-gs">Browse…</button>
+  </div>
+
   <div class="row">
     <button id="cancel-btn">Cancel</button>
     <button id="save-btn">Save</button>
@@ -91,13 +97,15 @@
     const { ipcRenderer } = require("electron");
     let current = {};
 
-    ipcRenderer.invoke("settings-get-data").then(({ settings, config, detectedTesseract }) => {
+    ipcRenderer.invoke("settings-get-data").then(({ settings, config, detectedTesseract, detectedGhostscript }) => {
       current = settings;
       document.getElementById("profile-highlight-color").value = settings.profileHighlightColor || config.profileHighlightColor || "#2e7d32";
       document.getElementById("step-highlight-color").value = settings.stepHighlightColor || config.stepHighlightColor || "#2e7d32";
       document.getElementById("file-highlight-color").value = settings.fileHighlightColor || config.fileHighlightColor || "#2e7d32";
       document.getElementById("clear-on-drop").checked = !!settings.clearOnDrop;
       document.getElementById("tesseract-path").value = settings.tesseractPath || "";
+      document.getElementById("gs-path").value = settings.ghostscriptPath || "";
+      if (detectedGhostscript) document.getElementById("gs-path").placeholder = "Auto-detect (found: " + detectedGhostscript + ")";
       if (detectedTesseract) document.getElementById("tesseract-path").placeholder = "Auto-detect (found: " + detectedTesseract + ")";
     });
 
@@ -107,9 +115,14 @@
       current.fileHighlightColor = document.getElementById("file-highlight-color").value;
       current.clearOnDrop = document.getElementById("clear-on-drop").checked;
       current.tesseractPath = document.getElementById("tesseract-path").value.trim();
+      current.ghostscriptPath = document.getElementById("gs-path").value.trim();
       ipcRenderer.invoke("settings-save", current);
     });
     document.getElementById("cancel-btn").addEventListener("click", () => ipcRenderer.invoke("settings-cancel"));
+    document.getElementById("browse-gs").addEventListener("click", async () => {
+      const r = await ipcRenderer.invoke("browse-file");
+      if (r) document.getElementById("gs-path").value = r;
+    });
     document.getElementById("browse-tesseract").addEventListener("click", async () => {
       const r = await ipcRenderer.invoke("browse-file");
       if (r) document.getElementById("tesseract-path").value = r;

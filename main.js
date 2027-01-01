@@ -4,7 +4,7 @@ const fs = require("fs");
 const { spawn } = require("child_process");
 const { load, save } = require("./settings");
 const { configDir } = require("./config-paths");
-const { isValidLicense, gateJob, getTesseractPath } = require("./utilities.js");
+const { isValidLicense, gateJob, getTesseractPath, getGhostscriptPath } = require("./utilities.js");
 const P = require("./lib/processor");
 
 function openExternal(url) {
@@ -171,7 +171,7 @@ ipcMain.handle("license-cancel", () => licenseWin?.close());
 function openSettings() {
   if (settingsWin) return settingsWin.focus();
   settingsWin = new BrowserWindow({
-    width: 420, height: 330, resizable: false, parent: mainWin, modal: true,
+    width: 420, height: 430, resizable: false, parent: mainWin, modal: true,
     webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
   settingsWin.setMenuBarVisibility(false);
@@ -183,6 +183,7 @@ ipcMain.handle("settings-get-data", () => ({
   settings: load(),
   config: JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8")),
   detectedTesseract: getTesseractPath(""),
+  detectedGhostscript: getGhostscriptPath(""),
 }));
 ipcMain.handle("settings-save", (_e, newSettings) => {
   save({ ...load(), ...newSettings });
@@ -200,7 +201,7 @@ ipcMain.handle("focus-window", () => { if (mainWin) { mainWin.show(); mainWin.fo
 ipcMain.handle("pick-files", async () => {
   const r = await dialog.showOpenDialog(mainWin, {
     properties: ["openFile", "multiSelections"],
-    filters: [{ name: "Images", extensions: ["jpg", "jpeg", "png", "webp", "avif", "tif", "tiff", "gif", "heic", "heif"] }]
+    filters: [{ name: "Images", extensions: ["jpg", "jpeg", "png", "webp", "avif", "tif", "tiff", "gif", "heic", "heif", "svg", "pdf", "ps", "jp2", "j2k", "j2c", "jpf", "jpx", "jpc"] }]
   });
   return r.canceled ? [] : r.filePaths;
 });
@@ -243,7 +244,7 @@ ipcMain.handle("plan-job", async (_e, inputs, job) => {
 });
 
 ipcMain.handle("estimate", async (_e, entry, job) => {
-  try { const r = await P.estimateFile(entry, gateJob(job, licensed())); return { bytesOut: r.bytesOut, width: r.width, height: r.height, warnings: r.warnings }; }
+  try { const r = await P.estimateFile(entry, gateJob(job, licensed()), { gsPath: load().ghostscriptPath || undefined }); return { bytesOut: r.bytesOut, width: r.width, height: r.height, warnings: r.warnings }; }
   catch (e) { return { error: e.message }; }
 });
 
@@ -266,6 +267,7 @@ ipcMain.handle("run-job", async (_e, inputs, rawJob) => {
     const report = await P.runJob(inputs, job, {
       shouldCancel: () => cur.cancelled,
       tesseractPath: load().tesseractPath || undefined,
+      gsPath: load().ghostscriptPath || undefined,
       ocrCacheDir: path.join(configDir(), "ocr-data"),
       onProgress: (p) => send("job-progress", { done: p.done, total: p.total, current: p.current, result: p.result }),
     });

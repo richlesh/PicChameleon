@@ -62,7 +62,7 @@ On macOS the application menu is named **PicChameleon**; on Windows and Linux th
 Longest side, width, height, width × height (inside, cover, or stretch), or percent. Small images are not enlarged unless you turn that off.
 
 ### Convert / Compress
-Input: JPEG, PNG, WebP, AVIF, TIFF, GIF, and HEIC/HEIF. Output: JPEG, PNG, WebP, AVIF, TIFF, GIF, or keep the original format. Quality slider; lossless option for WebP and AVIF; PNG quality below 100 writes a smaller palette PNG. Animated GIF/WebP stay animated only when no watermark or OCR is used.
+Input: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF, JPEG 2000, SVG, PDF, and PostScript. SVG, PDF and PostScript are rendered at the DPI set in the **Input** card (default 150); PDF and PostScript convert one page (default page 1) and need Ghostscript installed (or its path set in Settings). Output: JPEG, PNG, WebP, AVIF, TIFF, GIF, JPEG 2000 (`.jp2`, no metadata), or keep the original format. Quality slider; lossless option for WebP, AVIF and JPEG 2000; PNG quality below 100 writes a smaller palette PNG. Animated GIF/WebP stay animated only when no watermark or OCR is used.
 
 ### Strip Metadata
 Remove EXIF, GPS only, and/or XMP/IPTC. Keep the ICC colour profile. Orientation is either applied to the pixels (default) or kept as a tag. GPS-only removal works for JPEG and WebP output; other formats drop all EXIF instead.
@@ -71,7 +71,7 @@ Remove EXIF, GPS only, and/or XMP/IPTC. Keep the ICC colour profile. Orientation
 Text (font, colour, size, opacity, angle) or image (PNG with transparency works best). Nine positions with a margin, or tile across the image with a gap.
 
 ### OCR
-Writes a sidecar `.txt` and/or a searchable `.pdf` next to each output image. Uses the `tesseract` command line tool when present (Settings can point to it), otherwise the built-in tesseract.js, which downloads language data on first use. TODO: language list.
+Writes a sidecar `.txt` and/or a searchable `.pdf` next to each output image. When OCR is the only ticked operation, no image is written: each input produces just the `.txt` and/or `.pdf`, named by the Output template. If no text is found in an image, no `.txt` or `.pdf` is created for it. Uses the `tesseract` command line tool when present (Settings can point to it), otherwise the built-in tesseract.js, which downloads language data on first use. TODO: language list.
 
 ### Output naming
 Template tokens: `{name}` `{ext}` `{format}` `{n}` `{n:3}` `{width}` `{height}` `{date}` `{date:YYYYMMDD}`. If a file exists: add -1, -2 (default), skip, or overwrite files made earlier.

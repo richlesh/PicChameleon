@@ -23,8 +23,12 @@ function gateJob(job, licensed) {
   return { ...job, steps };
 }
 
+function getGhostscriptPath(configured) {
+  return require("./lib/vector").findGhostscript(configured);
+}
+
 function getTesseractPath(configured) {
   return require("./lib/ocr").findTesseractCli(configured);
 }
 
-module.exports = { expectedLicenseKey, isValidLicense, LOCKED_STEPS, gateJob, getTesseractPath };
+module.exports = { expectedLicenseKey, isValidLicense, LOCKED_STEPS, gateJob, getTesseractPath, getGhostscriptPath };

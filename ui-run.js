@@ -132,7 +132,7 @@ initDivider("divider-right", document.getElementById("middle-panel"));
 
 // Headless smoke test hook (used only when main.js runs with PICCHAMELEON_SMOKE=1)
 window.__smoke = async () => {
-  const out = { ok: false, profiles: profiles.length, cards: document.querySelectorAll(".step-card").length }; // 6 steps + output
+  const out = { ok: false, profiles: profiles.length, cards: document.querySelectorAll(".step-card").length }; // 6 steps + input + output
   const dir = process.env.PICCHAMELEON_SMOKE_DIR;
   if (dir) {
     job().steps.resize.enabled = true; job().steps.resize.longest = 200;
@@ -142,7 +142,7 @@ window.__smoke = async () => {
     out.rows = document.querySelectorAll("#file-tbody tr").length;
     const r = await ipcRenderer.invoke("run-job", files, job());
     out.summary = r.report && r.report.summary;
-    out.ok = out.cards === 7 && out.rows > 0 && !!out.summary && out.summary.errors === 0 && out.summary.processed === out.rows;
-  } else out.ok = out.cards === 7;
+    out.ok = out.cards === 8 && out.rows > 0 && !!out.summary && out.summary.errors === 0 && out.summary.processed === out.rows;
+  } else out.ok = out.cards === 8;
   return out;
 };

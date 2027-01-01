@@ -11,11 +11,11 @@ Batch image resize, convert, compress, metadata stripping, watermarking and OCR 
 ## Features
 
 - **Profiles and pipeline** — Saved profiles; tick the operations to run: Resize, Convert/Compress, Strip Metadata, Watermark (text), Watermark (image), OCR
-- **Formats** — In: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF. Out: JPEG, PNG, WebP, AVIF, TIFF, GIF
+- **Formats** — In: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF, JPEG 2000, SVG, PDF, PostScript. Out: JPEG, PNG, WebP, AVIF, TIFF, GIF, JPEG 2000
 - **Resize** — longest side, width, height, width × height (inside/cover/stretch), percent; never enlarges by default
 - **Strip metadata** — EXIF, GPS only (JPEG/WebP), XMP/IPTC; keep ICC profile; bake or keep orientation
 - **Watermarks** — text or image; 9 positions, margin, opacity, angle, tiling
-- **OCR** — sidecar `.txt` and/or searchable `.pdf`
+- **OCR** — sidecar `.txt` and/or searchable `.pdf`; with OCR as the only operation, only those files are written (no image copy); nothing is written for images with no text
 - **Naming** — templates (`{name}`, `{n:3}`, `{width}`, `{date:YYYYMMDD}`…), subfolder / same folder / custom folder, mirrored folder structure
 - **Conflicts** — add -1, -2, skip, or overwrite earlier outputs. Originals are never overwritten unless **Replace originals** is ticked, and then each original is first moved to `.picchameleon-backup/`
 - **Preview** — before/after dimensions and names; **Estimate sizes** runs the pipeline in memory
@@ -30,6 +30,14 @@ Batch image resize, convert, compress, metadata stripping, watermarking and OCR 
 ## HEIC
 
 sharp's prebuilt libvips cannot decode HEVC, so HEIC/HEIF is decoded with the pure-JS `heic-convert` package, then processed like any other image. It is slower on large files.
+
+## JPEG 2000
+
+sharp's prebuilt libvips has no JPEG 2000 support. Input (`.jp2`, `.j2k`, `.j2c`, `.jpf`, `.jpx`, `.jpc`) is decoded by the pure-JS [`jpeg2000`](https://www.npmjs.com/package/jpeg2000) package; output is encoded by OpenJPEG compiled to WebAssembly ([`@cornerstonejs/codec-openjpeg`](https://www.npmjs.com/package/@cornerstonejs/codec-openjpeg)) and written as a `.jp2` file. Output is 8-bit and carries no EXIF, XMP or ICC metadata.
+
+## SVG, PDF and PostScript
+
+SVG is rendered by sharp. PDF and PostScript are rendered by [Ghostscript](https://ghostscript.com) (`brew install ghostscript`; found on `PATH` or in the usual install folders, or set its path in Settings). The **Input** card sets the render DPI (default 150) and which page to convert (default 1). Each file produces one image; these inputs come out as PNG unless Convert picks another format.
 
 ## Installation
 
@@ -74,6 +82,7 @@ PicChameleon/
 
 - Pipeline order is fixed; animated GIF/WebP lose animation when watermark or OCR is on
 - GPS-only removal supports JPEG and WebP; other formats lose all EXIF
+- JPEG 2000 output is 8-bit with no metadata; JPEG 2000 input is decoded to 8-bit
 - Windows/Linux builds not tested
 
 ## License

@@ -6,6 +6,7 @@ const SETTINGS_NAME = "picchameleon-settings.json";
 const DEFAULTS = {
   profiles: [],
   tesseractPath: "",
+  ghostscriptPath: "",
 };
 
 function load() {

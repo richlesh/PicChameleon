@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release (e.g. 1.0.0). Leave empty to use the package.json version. A tag/release is created automatically if it doesn't already exist."
+        description: "Version to release (e.g. 1.1.0). Leave empty to use the package.json version. A tag/release is created automatically if it doesn't already exist."
         type: string
         default: ""
 
