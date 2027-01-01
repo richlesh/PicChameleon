@@ -1,6 +1,6 @@
 ![app_icon_256](resources/app_icon_256.png)
 
-# PicChameleon v1.0.0
+# PicChameleon v1.1.0
 
 Batch image resize, convert, compress, metadata stripping, watermarking and OCR for macOS, Windows, and Linux. The image counterpart of RenameCheetah.
 
@@ -12,6 +12,7 @@ Batch image resize, convert, compress, metadata stripping, watermarking and OCR 
 
 - **Profiles and pipeline** — Saved profiles; tick the operations to run: Resize, Convert/Compress, Strip Metadata, Watermark (text), Watermark (image), OCR
 - **Formats** — In: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF, JPEG 2000, SVG, PDF, PostScript. Out: JPEG, PNG, WebP, AVIF, TIFF, GIF, JPEG 2000
+- **Input card** — render DPI and page number for SVG, PDF and PostScript files
 - **Resize** — longest side, width, height, width × height (inside/cover/stretch), percent; never enlarges by default
 - **Strip metadata** — EXIF, GPS only (JPEG/WebP), XMP/IPTC; keep ICC profile; bake or keep orientation
 - **Watermarks** — text or image; 9 positions, margin, opacity, angle, tiling
@@ -50,10 +51,15 @@ npm start
 
 `sharp` installs prebuilt binaries (verified on macOS arm64).
 
+Optional tools, found on `PATH` or in the usual install folders (or set their paths in Settings):
+
+- [Ghostscript](https://ghostscript.com) for PDF and PostScript input (`brew install ghostscript`)
+- [Tesseract](https://github.com/tesseract-ocr/tesseract) for faster OCR (`brew install tesseract`); without it the built-in tesseract.js is used
+
 ## Tests
 
 ```bash
-npm test      # node:test suite for lib/ (generated images; OCR/HEIC tests skip when tools are missing)
+npm test      # node:test suite for lib/ (generated images; OCR, HEIC and PDF/PostScript tests skip when tesseract, sips or Ghostscript are missing)
 npm run smoke # launches Electron headless-style, builds the UI, exits (add --no-sandbox where Chromium's sandbox is unavailable)
 ```
 
@@ -70,7 +76,7 @@ PicChameleon/
 ├── styles.css
 ├── settings.html / settings.js / config-paths.js
 ├── about.html / splash.html / license_dialog.html / utilities.js   # license check (license.js + generate_license_key.py are gitignored)
-├── lib/               # processing module (no Electron): processor, naming, watermark, ocr, exif, defaults
+├── lib/               # processing module (no Electron): processor, naming, watermark, ocr, exif, vector (SVG/PDF/PS), jp2 (JPEG 2000), defaults
 ├── test/              # node:test
 ├── scripts/make-icon.js
 ├── resources/         # placeholder icons
@@ -78,10 +84,11 @@ PicChameleon/
 └── PLAN_PicChameleon.md
 ```
 
-## Known limits (1.0.0)
+## Known limits (1.1.0)
 
 - Pipeline order is fixed; animated GIF/WebP lose animation when watermark or OCR is on
 - GPS-only removal supports JPEG and WebP; other formats lose all EXIF
+- PDF and PostScript: one page per file (chosen in the Input card)
 - JPEG 2000 output is 8-bit with no metadata; JPEG 2000 input is decoded to 8-bit
 - Windows/Linux builds not tested
 

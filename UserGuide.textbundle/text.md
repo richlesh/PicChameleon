@@ -6,11 +6,11 @@
 
 # PicChameleon User Guide
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 PicChameleon is a batch image tool for Linux, macOS, and Windows. Drop in images or folders, tick the operations you want (resize, convert, compress, strip metadata, watermark, OCR), preview the result, and run.
 
-*(Placeholder: this guide is an outline for 1.0.0. Sections marked TODO need text and screenshots.)*
+*(Placeholder: this guide is an outline for 1.1.0. Sections marked TODO need text and screenshots.)*
 
 ---
 
@@ -43,7 +43,7 @@ PicChameleon is a batch image tool for Linux, macOS, and Windows. Drop in images
 ## The Main Window
 
 - **Profiles** (left): saved pipeline settings. Double-click to rename; +, −, ⧉ add, delete, duplicate.
-- **Pipeline** (middle): six toggleable operations plus the always-on **Output** card. Operations run in a fixed order: Resize, Convert/Compress, Strip Metadata, Watermark Text, Watermark Image, OCR.
+- **Pipeline** (middle): six toggleable operations plus the always-on **Input** and **Output** cards. Operations run in a fixed order: Resize, Convert/Compress, Strip Metadata, Watermark Text, Watermark Image, OCR.
 - **Files** (right): Current Name, Before (size and dimensions), New Name, After. Drag the dividers to resize panels.
 
 TODO: screenshot.
@@ -58,11 +58,14 @@ On macOS the application menu is named **PicChameleon**; on Windows and Linux th
 
 ## Features
 
+### Input
+Sets how vector and page files are turned into pixels. **PDF/SVG DPI** (default 150) is the render resolution for SVG, PDF and PostScript; higher values give larger images. **PDF/PS page** (default 1) picks the page to convert; each file produces one image. Other image formats ignore this card. PDF and PostScript need [Ghostscript](https://ghostscript.com) installed; PicChameleon finds it on your `PATH` or in the usual install folders, or you can set its path in **Settings**.
+
 ### Resize
 Longest side, width, height, width × height (inside, cover, or stretch), or percent. Small images are not enlarged unless you turn that off.
 
 ### Convert / Compress
-Input: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF, JPEG 2000, SVG, PDF, and PostScript. SVG, PDF and PostScript are rendered at the DPI set in the **Input** card (default 150); PDF and PostScript convert one page (default page 1) and need Ghostscript installed (or its path set in Settings). Output: JPEG, PNG, WebP, AVIF, TIFF, GIF, JPEG 2000 (`.jp2`, no metadata), or keep the original format. Quality slider; lossless option for WebP, AVIF and JPEG 2000; PNG quality below 100 writes a smaller palette PNG. Animated GIF/WebP stay animated only when no watermark or OCR is used.
+Input: JPEG, PNG, WebP, AVIF, TIFF, GIF, HEIC/HEIF, JPEG 2000 (`.jp2`, `.j2k`, `.j2c`, `.jpf`, `.jpx`, `.jpc`), SVG, PDF, and PostScript (`.ps`). SVG, PDF and PostScript are rendered using the **Input** card settings and come out as PNG unless Convert picks another format. Output: JPEG, PNG, WebP, AVIF, TIFF, GIF, JPEG 2000 (`.jp2`, no metadata), or keep the original format. Quality slider; lossless option for WebP, AVIF and JPEG 2000; PNG quality below 100 writes a smaller palette PNG. Animated GIF/WebP stay animated only when no watermark or OCR is used.
 
 ### Strip Metadata
 Remove EXIF, GPS only, and/or XMP/IPTC. Keep the ICC colour profile. Orientation is either applied to the pixels (default) or kept as a tag. GPS-only removal works for JPEG and WebP output; other formats drop all EXIF instead.
@@ -94,7 +97,7 @@ Template tokens: `{name}` `{ext}` `{format}` `{n}` `{n:3}` `{width}` `{height}` 
 | Platform | Status |
 |----------|--------|
 | macOS (Apple Silicon, Intel) | Built and tested on Apple Silicon |
-| Windows, Linux | Configured in the build, untested in 1.0.0 |
+| Windows, Linux | Configured in the build, untested in 1.1.0 |
 
 PicChameleon is built with Electron and sharp.
 
@@ -102,7 +105,10 @@ PicChameleon is built with Electron and sharp.
 
 ## Troubleshooting
 
-TODO.
+- **"Ghostscript is needed for PDF and PostScript files"**: install Ghostscript (macOS: `brew install ghostscript`; Windows: the installer from ghostscript.com; Linux: your package manager), or set its path in **Settings**.
+- **"Page N not found"**: the PDF or PostScript file has fewer pages than the **PDF/PS page** value in the Input card.
+- **OCR wrote nothing for an image**: no text was found, so no empty `.txt` or `.pdf` is created. The file list shows "no text found (nothing written)".
+- **A JPEG 2000 output lost its EXIF data**: JPEG 2000 output carries no EXIF, XMP or ICC metadata.
 
 ### Feature Requests and Bug Reporting
 
