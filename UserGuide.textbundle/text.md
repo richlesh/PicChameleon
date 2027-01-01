@@ -6,11 +6,11 @@
 
 # PicChameleon User Guide
 
-**Version 1.1.0**
+**Version 1.2.0**
 
 PicChameleon is a batch image tool for Linux, macOS, and Windows. Drop in images or folders, tick the operations you want (resize, convert, compress, strip metadata, watermark, OCR), preview the result, and run.
 
-*(Placeholder: this guide is an outline for 1.1.0. Sections marked TODO need text and screenshots.)*
+*(Placeholder: this guide is an outline for 1.2.0. Sections marked TODO need text and screenshots.)*
 
 ---
 
@@ -97,7 +97,7 @@ Template tokens: `{name}` `{ext}` `{format}` `{n}` `{n:3}` `{width}` `{height}` 
 | Platform | Status |
 |----------|--------|
 | macOS (Apple Silicon, Intel) | Built and tested on Apple Silicon |
-| Windows, Linux | Configured in the build, untested in 1.1.0 |
+| Windows, Linux | Configured in the build, untested in 1.2.0 |
 
 PicChameleon is built with Electron and sharp.
 

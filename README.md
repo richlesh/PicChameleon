@@ -1,6 +1,6 @@
 ![app_icon_256](resources/app_icon_256.png)
 
-# PicChameleon v1.1.0
+# PicChameleon v1.2.0
 
 Batch image resize, convert, compress, metadata stripping, watermarking and OCR for macOS, Windows, and Linux. The image counterpart of RenameCheetah.
 
@@ -84,7 +84,7 @@ PicChameleon/
 └── PLAN_PicChameleon.md
 ```
 
-## Known limits (1.1.0)
+## Known limits (1.2.0)
 
 - Pipeline order is fixed; animated GIF/WebP lose animation when watermark or OCR is on
 - GPS-only removal supports JPEG and WebP; other formats lose all EXIF

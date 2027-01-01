@@ -1,7 +1,7 @@
 {
   "name": "picchameleon",
   "productName": "PicChameleon",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "PicChameleon - Batch image resize, convert, compress, strip, watermark and OCR",
   "main": "main.js",
   "scripts": {
