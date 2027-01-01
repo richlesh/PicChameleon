@@ -211,7 +211,7 @@ body {
 .panel-buttons button:hover { background: #4a4a4e; }
 .panel-buttons button:focus { outline: 2px solid var(--panel-hl, #0a84ff); outline-offset: 2px; }
 
-/* PicPangolin additions */
+/* PicChameleon additions */
 #status-bar { gap: 10px; }
 #status-bar .grow { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #progress { width: 160px; height: 8px; display: none; accent-color: var(--panel-hl, #2e7d32); }

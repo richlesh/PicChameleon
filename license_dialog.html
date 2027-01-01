@@ -63,21 +63,77 @@
 </head>
 <body>
   <h1>License Key</h1>
-  <p>Licensing is not enabled in this pre-release build (0.1.0). All features are unlocked.</p>
-  <!-- TODO(license): restore the name + key entry form from RenameCheetah's license_dialog.html and
-       wire "license-save" in main.js once utilities.js has a real isValidLicense(). -->
-  <a id="donate-link" href="https://glowingcat.com/PicPangolin.html">Donate at Glowing Cat Software.</a>
+  <p>Enter your email address and license key</p>
+  <input id="name-input" type="text" placeholder="Your email address" spellcheck="false" style="text-align: center;">
+  <input id="license-input" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" spellcheck="false" maxlength="19">
+  <a id="donate-link" href="https://glowingcat.com/PicChameleon.html">Donate at Glowing Cat Software to get a license key.</a>
   <div class="buttons">
-    <button id="cancel-btn">OK</button>
+    <button id="cancel-btn">Cancel</button>
+    <button id="save-btn" disabled>Save</button>
   </div>
+
   <script>
     const { ipcRenderer } = require("electron");
+    const { expectedLicenseKey } = require("./utilities.js");
+
     document.getElementById("donate-link").addEventListener("click", e => {
       e.preventDefault();
-      ipcRenderer.invoke("open-external", "https://glowingcat.com/PicPangolin.html");
+      ipcRenderer.invoke("open-external", "https://glowingcat.com/PicChameleon.html");
     });
-    document.getElementById("cancel-btn").addEventListener("click", () => ipcRenderer.invoke("license-cancel"));
-    document.addEventListener("keydown", e => { if (e.key === "Escape" || e.key === "Enter") ipcRenderer.invoke("license-cancel"); });
+
+    const nameInput    = document.getElementById("name-input");
+    const licenseInput = document.getElementById("license-input");
+    const saveBtn      = document.getElementById("save-btn");
+
+    function formatKey(raw) {
+      const clean = raw.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 16);
+      return clean.match(/.{1,4}/g)?.join("-") || "";
+    }
+
+    function validate() {
+      const name  = nameInput.value.trim();
+      const clean = licenseInput.value.replace(/-/g, "");
+      const keyOk = clean.length === 16;
+      const match = keyOk && name.length > 0 && clean.toUpperCase() === expectedLicenseKey(name);
+      saveBtn.disabled = !match;
+      licenseInput.classList.toggle("invalid", clean.length > 0 && !keyOk);
+    }
+
+    licenseInput.addEventListener("input", () => {
+      const before = licenseInput.value.slice(0, licenseInput.selectionStart).replace(/[^a-zA-Z0-9]/g, "").length;
+      licenseInput.value = formatKey(licenseInput.value);
+      let count = 0, newPos = 0;
+      for (let i = 0; i < licenseInput.value.length; i++) {
+        if (/[a-zA-Z0-9]/.test(licenseInput.value[i])) count++;
+        if (count === before) { newPos = i + 1; break; }
+      }
+      licenseInput.setSelectionRange(newPos, newPos);
+      validate();
+    });
+
+    nameInput.addEventListener("input", validate);
+
+    ipcRenderer.on("license-data", (_e, { key, userName }) => {
+      nameInput.value    = userName || "";
+      licenseInput.value = key ? formatKey(key) : "";
+      validate();
+    });
+
+    saveBtn.addEventListener("click", () => {
+      ipcRenderer.invoke("license-save", {
+        key:      licenseInput.value.replace(/-/g, ""),
+        userName: nameInput.value.trim()
+      });
+    });
+
+    document.getElementById("cancel-btn").addEventListener("click", () => {
+      ipcRenderer.invoke("license-cancel");
+    });
+
+    [nameInput, licenseInput].forEach(el => el.addEventListener("keydown", e => {
+      if (e.key === "Enter"  && !saveBtn.disabled) saveBtn.click();
+      if (e.key === "Escape") document.getElementById("cancel-btn").click();
+    }));
   </script>
 </body>
 </html>

@@ -5,8 +5,8 @@ const os = require("os");
 const IS_WIN = process.platform === "win32";
 
 function configDir() {
-  // PICPANGOLIN_CONFIG_DIR lets tests and the headless smoke run avoid touching real settings.
-  return process.env.PICPANGOLIN_CONFIG_DIR || path.join(os.homedir(), ".config", "glowingcat");
+  // PICCHAMELEON_CONFIG_DIR lets tests and the headless smoke run avoid touching real settings.
+  return process.env.PICCHAMELEON_CONFIG_DIR || path.join(os.homedir(), ".config", "glowingcat");
 }
 
 function chmodQuiet(target, mode) {

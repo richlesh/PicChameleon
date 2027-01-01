@@ -1,13 +1,13 @@
 {
-  "name": "picpangolin",
-  "productName": "PicPangolin",
-  "version": "0.1.0",
-  "description": "PicPangolin - Batch image resize, convert, compress, strip, watermark and OCR",
+  "name": "picchameleon",
+  "productName": "PicChameleon",
+  "version": "1.0.0",
+  "description": "PicChameleon - Batch image resize, convert, compress, strip, watermark and OCR",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test test/",
-    "smoke": "PICPANGOLIN_SMOKE=1 PICPANGOLIN_CONFIG_DIR=${TMPDIR:-/tmp}/pp-smoke-cfg electron .",
+    "smoke": "PICCHAMELEON_SMOKE=1 PICCHAMELEON_CONFIG_DIR=${TMPDIR:-/tmp}/pp-smoke-cfg electron .",
     "icons": "node scripts/make-icon.js",
     "dist:mac:x64": "electron-builder --mac   --x64",
     "dist:mac:arm64": "electron-builder --mac   --arm64",
@@ -18,10 +18,10 @@
     "dist:all": "npm run dist:mac:x64 && npm run dist:mac:arm64 && npm run dist:win:x64 && npm run dist:win:arm64 && npm run dist:linux:x64 && npm run dist:linux:arm64"
   },
   "build": {
-    "appId": "com.richardlesh.picpangolin",
-    "productName": "PicPangolin",
+    "appId": "com.richardlesh.picchameleon",
+    "productName": "PicChameleon",
     "icon": "resources/app_icon",
-    "artifactName": "PicPangolin-${version}-${arch}.${ext}",
+    "artifactName": "PicChameleon-${version}-${arch}.${ext}",
     "afterPack": "afterPack.js",
     "asarUnpack": [
       "node_modules/sharp/**",

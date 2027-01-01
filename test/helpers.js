@@ -14,7 +14,7 @@ async function makeImage(file, { width = 400, height = 300, format = "jpeg", exi
   for (let i = 0; i < px.length; i++) px[i] = (i * 7 + ((i / 3) | 0) % 251) & 255;
   let img = sharp(px, { raw: { width, height, channels: 3 } });
   if (alpha) img = img.ensureAlpha(0.5);
-  if (exif) img = img.withExif({ IFD0: { Make: "PicPangolinTest", Orientation: "6" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "37/1 25/1 19/1", GPSLongitudeRef: "W", GPSLongitude: "122/1 5/1 2/1" } });
+  if (exif) img = img.withExif({ IFD0: { Make: "PicChameleonTest", Orientation: "6" }, IFD3: { GPSLatitudeRef: "N", GPSLatitude: "37/1 25/1 19/1", GPSLongitudeRef: "W", GPSLongitude: "122/1 5/1 2/1" } });
   if (exif) img = img.withMetadata({ orientation: 6 });
   await img.toFormat(format, format === "jpeg" ? { quality: 95 } : {}).toFile(file);
   return file;

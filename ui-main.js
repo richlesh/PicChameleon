@@ -91,7 +91,7 @@ function buildField(def, obj, onChange) {
   } else if (def.t === "check") {
     const c = el("input", { type: "checkbox", checked: !!val });
     c.onchange = () => {
-      if (def.confirm && c.checked && !window.confirm("Replace the original files? Originals are moved to a .picpangolin-backup folder first so Undo can restore them.")) { c.checked = false; return; }
+      if (def.confirm && c.checked && !window.confirm("Replace the original files? Originals are moved to a .picchameleon-backup folder first so Undo can restore them.")) { c.checked = false; return; }
       set(c.checked, true);
     };
     row.append(el("label", { style: "min-width:0;display:flex;gap:6px;align-items:center;color:#e0e0e0" }, c, def.text || ""));
@@ -119,17 +119,19 @@ function renderSteps() {
   const j = job();
   for (const st of STEPS) {
     const s = j.steps[st.key];
-    const isCollapsed = collapsed[st.key] === undefined ? !s.enabled : collapsed[st.key];
-    const card = el("div", { className: "step-card" + (s.enabled ? " enabled" : "") + (isCollapsed ? " collapsed" : "") });
+    const locked = stepLocked(st.key), on = stepOn(j, st.key);
+    const isCollapsed = collapsed[st.key] === undefined ? !on : collapsed[st.key];
+    const card = el("div", { className: "step-card" + (on ? " enabled" : "") + (isCollapsed ? " collapsed" : "") });
     card.dataset.step = st.key;
-    const cb = el("input", { type: "checkbox", checked: s.enabled });
+    const cb = el("input", { type: "checkbox", checked: on, disabled: locked });
     cb.onclick = e => e.stopPropagation();
     cb.onchange = () => { s.enabled = cb.checked; collapsed[st.key] = !s.enabled; jobChanged(); renderSteps(); };
-    const head = el("div", { className: "step-head" }, cb, st.title, el("span", { className: "twirl", textContent: "▾" }));
+    const head = el("div", { className: "step-head" }, cb, st.title + (locked ? " 🔒 License key required" : ""), el("span", { className: "twirl", textContent: "▾" }));
     head.onclick = () => { card.classList.toggle("collapsed"); collapsed[st.key] = card.classList.contains("collapsed"); };
     const body = el("div", { className: "step-fields" });
     const rebuild = rerender => { jobChanged(); if (rerender) fillFields(body, st.fields, s, rebuild); };
     fillFields(body, st.fields, s, rebuild);
+    if (locked) { body.style.opacity = "0.4"; body.style.pointerEvents = "none"; body.querySelectorAll("input, select, textarea, button").forEach(x => { x.tabIndex = -1; }); }
     card.append(head, body);
     list.append(card);
   }

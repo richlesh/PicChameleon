@@ -1,4 +1,4 @@
-// Generates the PLACEHOLDER app icon (scaled "pangolin" tile). Replace resources/ with real art later.
+// Generates the PLACEHOLDER app icon (scaled "chameleon" tile). Replace resources/ with real art later.
 // Usage: npm run icons   (needs macOS `iconutil` for the .icns; the other files are written everywhere)
 const fs = require("fs");
 const os = require("os");

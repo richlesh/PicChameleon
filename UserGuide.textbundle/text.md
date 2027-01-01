@@ -4,13 +4,13 @@
 
 </div>
 
-# PicPangolin User Guide
+# PicChameleon User Guide
 
-**Version 0.1.0**
+**Version 1.0.0**
 
-PicPangolin is a batch image tool for Linux, macOS, and Windows. Drop in images or folders, tick the operations you want (resize, convert, compress, strip metadata, watermark, OCR), preview the result, and run.
+PicChameleon is a batch image tool for Linux, macOS, and Windows. Drop in images or folders, tick the operations you want (resize, convert, compress, strip metadata, watermark, OCR), preview the result, and run.
 
-*(Placeholder: this guide is an outline for 0.1.0. Sections marked TODO need text and screenshots.)*
+*(Placeholder: this guide is an outline for 1.0.0. Sections marked TODO need text and screenshots.)*
 
 ---
 
@@ -52,7 +52,7 @@ TODO: screenshot.
 
 ## Menus
 
-On macOS the application menu is named **PicPangolin**; on Windows and Linux the same items appear under the leftmost menu: About, Settings, License Key, Quit. The **File** menu has Add Files, Add Folder, Remove Selected, Clear Files, Run, Undo Last Run, and Save Report.
+On macOS the application menu is named **PicChameleon**; on Windows and Linux the same items appear under the leftmost menu: About, Settings, License Key, Quit. The **File** menu has Add Files, Add Folder, Remove Selected, Clear Files, Run, Undo Last Run, and Save Report.
 
 ---
 
@@ -82,10 +82,10 @@ Template tokens: `{name}` `{ext}` `{format}` `{n}` `{n:3}` `{width}` `{height}` 
 
 | File | Location | Purpose |
 |------|----------|---------|
-| Settings and profiles | `~/.config/glowingcat/picpangolin-settings.json` | Profiles, colours, window layout |
-| Last run record | `~/.config/glowingcat/picpangolin-lastrun.json` | Used by Undo and Report |
+| Settings and profiles | `~/.config/glowingcat/picchameleon-settings.json` | Profiles, colours, window layout |
+| Last run record | `~/.config/glowingcat/picchameleon-lastrun.json` | Used by Undo and Report |
 | OCR language data | `~/.config/glowingcat/ocr-data/` | tesseract.js downloads |
-| Backups | `.picpangolin-backup/` next to a replaced file | Restored by Undo |
+| Backups | `.picchameleon-backup/` next to a replaced file | Restored by Undo |
 
 ---
 
@@ -94,9 +94,9 @@ Template tokens: `{name}` `{ext}` `{format}` `{n}` `{n:3}` `{width}` `{height}` 
 | Platform | Status |
 |----------|--------|
 | macOS (Apple Silicon, Intel) | Built and tested on Apple Silicon |
-| Windows, Linux | Configured in the build, untested in 0.1.0 |
+| Windows, Linux | Configured in the build, untested in 1.0.0 |
 
-PicPangolin is built with Electron and sharp.
+PicChameleon is built with Electron and sharp.
 
 ---
 
@@ -106,16 +106,16 @@ TODO.
 
 ### Feature Requests and Bug Reporting
 
-Use the [GitHub issue tracker](https://github.com/richlesh/PicPangolin/issues).
+Use the [GitHub issue tracker](https://github.com/richlesh/PicChameleon/issues).
 
 ---
 
 ## License Key
 
-TODO: licensing is not enabled in 0.1.0; all features are unlocked.
+Enter your email address and license key under **License Key…** in the application menu. Without a valid key the app shows a start-up reminder screen before opening; you can continue past it. **Watermark (image)** and **OCR** are unlocked only with a valid key; their cards show a lock and cannot be enabled or run without one.
 
 ---
 
 ## License
 
-PicPangolin is © 2026 Glowing Cat Software, released under the GNU General Public License v3.0.
+PicChameleon is © 2026 Glowing Cat Software, released under the GNU General Public License v3.0.

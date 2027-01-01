@@ -1,6 +1,6 @@
 ![app_icon_256](resources/app_icon_256.png)
 
-# PicPangolin v0.1.0
+# PicChameleon v1.0.0
 
 Batch image resize, convert, compress, metadata stripping, watermarking and OCR for macOS, Windows, and Linux. The image counterpart of RenameCheetah.
 
@@ -17,8 +17,9 @@ Batch image resize, convert, compress, metadata stripping, watermarking and OCR 
 - **Watermarks** — text or image; 9 positions, margin, opacity, angle, tiling
 - **OCR** — sidecar `.txt` and/or searchable `.pdf`
 - **Naming** — templates (`{name}`, `{n:3}`, `{width}`, `{date:YYYYMMDD}`…), subfolder / same folder / custom folder, mirrored folder structure
-- **Conflicts** — add -1, -2, skip, or overwrite earlier outputs. Originals are never overwritten unless **Replace originals** is ticked, and then each original is first moved to `.picpangolin-backup/`
+- **Conflicts** — add -1, -2, skip, or overwrite earlier outputs. Originals are never overwritten unless **Replace originals** is ticked, and then each original is first moved to `.picchameleon-backup/`
 - **Preview** — before/after dimensions and names; **Estimate sizes** runs the pipeline in memory
+- **Licensing** — Watermark (image) and OCR need a license key (License Key… in the app menu); everything else is free
 - **Run with progress, Cancel, Undo last run, CSV/JSON report**
 - **Drag & drop** files and folders (including the macOS dock icon)
 
@@ -55,23 +56,22 @@ Same scripts as RenameCheetah (`npm run dist:mac:arm64`, `dist:win:x64`, …); o
 ## Project structure
 
 ```
-PicPangolin/
+PicChameleon/
 ├── main.js            # Electron main process, IPC, menus
 ├── index.html         # Main window (ui-schema.js, ui-main.js, ui-run.js)
 ├── styles.css
 ├── settings.html / settings.js / config-paths.js
-├── about.html / splash.html / license_dialog.html / utilities.js   # license STUB
+├── about.html / splash.html / license_dialog.html / utilities.js   # license check (license.js + generate_license_key.py are gitignored)
 ├── lib/               # processing module (no Electron): processor, naming, watermark, ocr, exif, defaults
 ├── test/              # node:test
 ├── scripts/make-icon.js
 ├── resources/         # placeholder icons
 ├── UserGuide.textbundle
-└── PLAN_PicPangolin.md
+└── PLAN_PicChameleon.md
 ```
 
-## Known limits (0.1.0)
+## Known limits (1.0.0)
 
-- License gate is a stub (everything unlocked); see `utilities.js`
 - Pipeline order is fixed; animated GIF/WebP lose animation when watermark or OCR is on
 - GPS-only removal supports JPEG and WebP; other formats lose all EXIF
 - Windows/Linux builds not tested

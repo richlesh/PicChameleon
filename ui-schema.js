@@ -5,6 +5,11 @@ const fs = require("fs");
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
 const { load, save } = require("./settings");
 const { defaultJob, mergeJob } = require("./lib/defaults");
+const { isValidLicense, LOCKED_STEPS } = require("./utilities");
+const isLicensed = () => { const s = load(); return isValidLicense(s.licenseKey, s.userName); };
+// A locked step counts as off for unlicensed users (the saved profile is left untouched).
+const stepLocked = key => LOCKED_STEPS.includes(key) && !isLicensed();
+const stepOn = (j, key) => j.steps[key].enabled && !stepLocked(key);
 
 // ---------- State ----------
 let profiles = [];          // [{ name, job }]

@@ -13,11 +13,11 @@ const run = (files, job) => P.runJob(P.expandInputs(files), job);
 
 test("expandInputs: recurses folders, filters unsupported and hidden, skips output dirs", async () => {
   const d = tmpDir();
-  fs.mkdirSync(path.join(d, "sub")); fs.mkdirSync(path.join(d, "PicPangolin"));
+  fs.mkdirSync(path.join(d, "sub")); fs.mkdirSync(path.join(d, "PicChameleon"));
   await makeImage(path.join(d, "a.jpg")); await makeImage(path.join(d, "sub", "b.png"), { format: "png" });
-  await makeImage(path.join(d, "PicPangolin", "old.jpg"));
+  await makeImage(path.join(d, "PicChameleon", "old.jpg"));
   fs.writeFileSync(path.join(d, "notes.txt"), "x"); fs.writeFileSync(path.join(d, ".hidden.jpg"), "x");
-  const got = P.expandInputs([d], { skipDirs: ["PicPangolin"] }).map((i) => path.relative(d, i.path));
+  const got = P.expandInputs([d], { skipDirs: ["PicChameleon"] }).map((i) => path.relative(d, i.path));
   assert.deepEqual(got, ["a.jpg", path.join("sub", "b.png")]);
   assert.equal(P.expandInputs([d], { recursive: false }).length, 1);
 });
@@ -150,11 +150,11 @@ test("unreadable file is reported as an error, the batch continues", async () =>
 const cli = findTesseractCli();
 test("OCR via tesseract CLI writes sidecar .txt and searchable .pdf", { skip: !cli && "tesseract CLI not installed" }, async () => {
   const d = tmpDir(); const f = path.join(d, "text.png");
-  const txt = await sharp({ text: { text: '<span foreground="black" size="60000">Pangolin OCR test</span>', rgba: true, dpi: 150 } }).flatten({ background: "#fff" }).extend({ top: 40, bottom: 40, left: 40, right: 40, background: "#fff" }).png().toBuffer();
+  const txt = await sharp({ text: { text: '<span foreground="black" size="60000">Chameleon OCR test</span>', rgba: true, dpi: 150 } }).flatten({ background: "#fff" }).extend({ top: 40, bottom: 40, left: 40, right: 40, background: "#fff" }).png().toBuffer();
   fs.writeFileSync(f, txt);
   const r = await run([f], { steps: { ocr: { enabled: true, lang: "eng", txt: true, pdf: true, engine: "cli" } } });
   const it = r.items[0]; assert.equal(it.ocr.engine, "tesseract-cli");
-  assert.match(fs.readFileSync(it.output.replace(/\.\w+$/, ".txt"), "utf8"), /Pangolin/i);
+  assert.match(fs.readFileSync(it.output.replace(/\.\w+$/, ".txt"), "utf8"), /Chameleon/i);
   assert.equal(fs.readFileSync(it.output.replace(/\.\w+$/, ".pdf")).subarray(0, 4).toString(), "%PDF");
 });
 

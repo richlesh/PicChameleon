@@ -1,17 +1,30 @@
-// License gate: STUB (PicPangolin 0.1.0).
-//
-// TODO(license): RenameCheetah validates "name + key" with an HMAC-SHA256 of the lower-cased name
-// keyed by a private salt kept in a gitignored license.js, with keys made by a gitignored
-// generate_license_key.py. Neither is copied here on purpose. Before release, create a NEW salt
-// (not RenameCheetah's), keep license.js and the key generator out of git, and implement
-// expectedLicenseKey()/isValidLicense() the same way. Until then everything is unlocked.
+const nodeCrypto = require("crypto");
+const { LICENSE_SALT } = require("./license.js"); // gitignored; holds the private salt
 
-function isValidLicense(_key, _userName) {
-  return true; // TODO(license): real check
+function expectedLicenseKey(userName) {
+  const hmac = nodeCrypto.createHmac("sha256", LICENSE_SALT);
+  hmac.update(userName.toLowerCase().trim());
+  return hmac.digest("hex").slice(0, 16).toUpperCase();
+}
+
+function isValidLicense(key, userName) {
+  if (!key || !userName) return false;
+  return key.toUpperCase() === expectedLicenseKey(userName);
+}
+
+// Pipeline steps that need a license key.
+const LOCKED_STEPS = ["watermarkImage", "ocr"];
+
+// Returns a copy of the job with unlicensed-only steps switched off.
+function gateJob(job, licensed) {
+  if (licensed || !job || !job.steps) return job;
+  const steps = { ...job.steps };
+  for (const k of LOCKED_STEPS) if (steps[k]) steps[k] = { ...steps[k], enabled: false };
+  return { ...job, steps };
 }
 
 function getTesseractPath(configured) {
   return require("./lib/ocr").findTesseractCli(configured);
 }
 
-module.exports = { isValidLicense, getTesseractPath };
+module.exports = { expectedLicenseKey, isValidLicense, LOCKED_STEPS, gateJob, getTesseractPath };

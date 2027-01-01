@@ -1,7 +1,7 @@
 const fs = require("fs");
 const { resolveConfigPath, writeConfigFile } = require("./config-paths");
 
-const SETTINGS_NAME = "picpangolin-settings.json";
+const SETTINGS_NAME = "picchameleon-settings.json";
 
 const DEFAULTS = {
   profiles: [],

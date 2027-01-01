@@ -5,7 +5,7 @@ ipcRenderer.on("menu-add-folder", async () => addPaths(await ipcRenderer.invoke(
 ipcRenderer.on("menu-clear-files", () => { files = []; selected.clear(); estimates.clear(); results.clear(); schedulePlan(); });
 ipcRenderer.on("menu-remove-file", removeSelected);
 ipcRenderer.on("files-dropped", (_e, paths) => addPaths(paths));
-ipcRenderer.on("settings-updated", renderTable);
+ipcRenderer.on("settings-updated", () => { renderTable(); renderSteps(); schedulePlan(); });
 ipcRenderer.on("menu-run", () => runNow());
 ipcRenderer.on("menu-undo", () => undoNow());
 ipcRenderer.on("menu-report", () => reportNow());
@@ -44,8 +44,8 @@ async function refreshUndo() {
 }
 function startable() {
   const j = job();
-  if (!Object.values(j.steps).some(s => s.enabled)) { setStatus("Tick at least one operation in the pipeline"); return false; }
-  if (j.steps.watermarkImage.enabled && !j.steps.watermarkImage.path) { setStatus("Choose a watermark image"); return false; }
+  if (!Object.keys(j.steps).some(k => stepOn(j, k))) { setStatus("Tick at least one operation in the pipeline"); return false; }
+  if (stepOn(j, "watermarkImage") && !j.steps.watermarkImage.path) { setStatus("Choose a watermark image"); return false; }
   return true;
 }
 async function runNow() {
@@ -130,10 +130,10 @@ initDivider("divider-right", document.getElementById("middle-panel"));
   loadProfiles(); renderProfiles(); renderSteps(); renderTable(); refreshUndo();
 })();
 
-// Headless smoke test hook (used only when main.js runs with PICPANGOLIN_SMOKE=1)
+// Headless smoke test hook (used only when main.js runs with PICCHAMELEON_SMOKE=1)
 window.__smoke = async () => {
   const out = { ok: false, profiles: profiles.length, cards: document.querySelectorAll(".step-card").length }; // 6 steps + output
-  const dir = process.env.PICPANGOLIN_SMOKE_DIR;
+  const dir = process.env.PICCHAMELEON_SMOKE_DIR;
   if (dir) {
     job().steps.resize.enabled = true; job().steps.resize.longest = 200;
     job().steps.convert.enabled = true; job().steps.convert.format = "webp";

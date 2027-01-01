@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>About PicPangolin</title>
+  <title>About PicChameleon</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -44,13 +44,13 @@
 </head>
 <body>
   <img id="icon">
-  <h1>PicPangolin</h1>
+  <h1>PicChameleon</h1>
   <p>
     Version <span id="app-version"></span><br>
     ©2026 Richard Lesh<br>
     Built with Electron v<span id="electron-version"></span><br>
-    <a id="website" href="https://glowingcat.com/PicPangolin.html">Glowing Cat Software</a><br>
-    <a id="issues" href="https://github.com/richlesh/PicPangolin/issues">Report issues on GitHub</a>
+    <a id="website" href="https://glowingcat.com/PicChameleon.html">Glowing Cat Software</a><br>
+    <a id="issues" href="https://github.com/richlesh/PicChameleon/issues">Report issues on GitHub</a>
   </p>
   <button id="ok-btn">OK</button>
   <p id="thank-you" style="display:none;font-weight:600;">Thank you for donating to<br>Glowing Cat Software!</p>
@@ -74,12 +74,12 @@
 
     document.getElementById("website").addEventListener("click", e => {
       e.preventDefault();
-      ipcRenderer.invoke("open-external", "https://glowingcat.com/PicPangolin.html");
+      ipcRenderer.invoke("open-external", "https://glowingcat.com/PicChameleon.html");
     });
 
     document.getElementById("issues").addEventListener("click", e => {
       e.preventDefault();
-      ipcRenderer.invoke("open-external", "https://github.com/richlesh/PicPangolin/issues");
+      ipcRenderer.invoke("open-external", "https://github.com/richlesh/PicChameleon/issues");
     });
 
     document.getElementById("ok-btn").addEventListener("click", () => {

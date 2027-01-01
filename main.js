@@ -4,7 +4,7 @@ const fs = require("fs");
 const { spawn } = require("child_process");
 const { load, save } = require("./settings");
 const { configDir } = require("./config-paths");
-const { isValidLicense, getTesseractPath } = require("./utilities.js");
+const { isValidLicense, gateJob, getTesseractPath } = require("./utilities.js");
 const P = require("./lib/processor");
 
 function openExternal(url) {
@@ -16,17 +16,17 @@ function openExternal(url) {
   }
 }
 
-const SMOKE = !!process.env.PICPANGOLIN_SMOKE;
+const SMOKE = !!process.env.PICCHAMELEON_SMOKE;
 const appIcon = nativeImage.createFromPath(path.join(__dirname, "resources", "app_icon.png"));
 const VERSION = require("./package.json").version;
 
-app.name = "PicPangolin";
+app.name = "PicChameleon";
 
 app.setAboutPanelOptions({
-  applicationName: "PicPangolin",
+  applicationName: "PicChameleon",
   applicationVersion: VERSION,
   credits: `by Richard Lesh\nBuilt with Electron v${process.versions.electron}`,
-  website: "https://glowingcat.com/PicPangolin.html", // TODO: confirm final URL
+  website: "https://glowingcat.com/PicChameleon.html", // TODO: confirm final URL
   iconImage: appIcon
 });
 
@@ -98,7 +98,7 @@ function buildMenu() {
     {
       label: app.name,
       submenu: [
-        { label: "About PicPangolin", click: showAbout },
+        { label: "About PicChameleon", click: showAbout },
         { type: "separator" },
         { label: "Settings…", accelerator: "CmdOrCtrl+,", click: openSettings },
         { label: "License Key…", click: openLicense },
@@ -144,13 +144,28 @@ function buildMenu() {
 function openLicense() {
   if (licenseWin) return licenseWin.focus();
   licenseWin = new BrowserWindow({
-    width: 400, height: 220, resizable: false, parent: mainWin, modal: true,
+    width: 400, height: 290, resizable: false, parent: mainWin, modal: true,
     webPreferences: { nodeIntegration: true, contextIsolation: false }
   });
   licenseWin.setMenuBarVisibility(false);
   licenseWin.loadFile("license_dialog.html");
+  licenseWin.webContents.once("did-finish-load", () => {
+    const { licenseKey, userName } = load();
+    licenseWin.webContents.send("license-data", { key: licenseKey || "", userName: userName || "" });
+  });
   licenseWin.on("closed", () => { licenseWin = null; });
 }
+
+ipcMain.handle("license-save", (_e, { key, userName }) => {
+  if (!isValidLicense(key, userName)) return;
+  const settings = load();
+  settings.licenseKey = key.toUpperCase();
+  settings.userName = userName;
+  save(settings);
+  licenseWin?.close();
+  send("settings-updated");
+});
+
 ipcMain.handle("license-cancel", () => licenseWin?.close());
 
 function openSettings() {
@@ -218,27 +233,30 @@ ipcMain.handle("update-selection", (_e, has) => {
 
 // ---- Processing ----
 
+function licensed() { const { licenseKey, userName } = load(); return isValidLicense(licenseKey, userName); }
+
 ipcMain.handle("expand-inputs", (_e, paths, job) =>
-  P.expandInputs(paths, { recursive: true, skipDirs: [job?.output?.subfolder || "PicPangolin"] }));
+  P.expandInputs(paths, { recursive: true, skipDirs: [job?.output?.subfolder || "PicChameleon"] }));
 
 ipcMain.handle("plan-job", async (_e, inputs, job) => {
-  try { return { plan: await P.planJob(inputs, job) }; } catch (e) { return { error: e.message }; }
+  try { return { plan: await P.planJob(inputs, gateJob(job, licensed())) }; } catch (e) { return { error: e.message }; }
 });
 
 ipcMain.handle("estimate", async (_e, entry, job) => {
-  try { const r = await P.estimateFile(entry, job); return { bytesOut: r.bytesOut, width: r.width, height: r.height, warnings: r.warnings }; }
+  try { const r = await P.estimateFile(entry, gateJob(job, licensed())); return { bytesOut: r.bytesOut, width: r.width, height: r.height, warnings: r.warnings }; }
   catch (e) { return { error: e.message }; }
 });
 
-const lastRunFile = () => path.join(configDir(), "picpangolin-lastrun.json");
+const lastRunFile = () => path.join(configDir(), "picchameleon-lastrun.json");
 
-ipcMain.handle("run-job", async (_e, inputs, job) => {
+ipcMain.handle("run-job", async (_e, inputs, rawJob) => {
+  const job = gateJob(rawJob, licensed());
   if (currentJob) return { error: "A job is already running" };
   if (job?.output?.replaceOriginals) {
     const r = await dialog.showMessageBox(mainWin, {
       type: "warning", buttons: ["Cancel", "Replace Originals"], defaultId: 0, cancelId: 0,
       message: "Replace the original files?",
-      detail: "Each original is moved to a .picpangolin-backup folder next to it first, so Undo Last Run can restore it."
+      detail: "Each original is moved to a .picchameleon-backup folder next to it first, so Undo Last Run can restore it."
     });
     if (r.response !== 1) return { cancelled: true };
   }
@@ -282,7 +300,7 @@ ipcMain.handle("undo-last", async () => {
 ipcMain.handle("save-report", async () => {
   const report = readLastRun();
   if (!report) return { error: "No run to report on" };
-  const r = await dialog.showSaveDialog(mainWin, { defaultPath: "PicPangolin-report.csv", filters: [{ name: "CSV", extensions: ["csv"] }, { name: "JSON", extensions: ["json"] }] });
+  const r = await dialog.showSaveDialog(mainWin, { defaultPath: "PicChameleon-report.csv", filters: [{ name: "CSV", extensions: ["csv"] }, { name: "JSON", extensions: ["json"] }] });
   if (r.canceled) return { cancelled: true };
   fs.writeFileSync(r.filePath, r.filePath.endsWith(".json") ? JSON.stringify(report, null, 2) : P.reportToCsv(report));
   return { path: r.filePath };
@@ -297,7 +315,7 @@ app.on("open-file", (event, filePath) => {
 });
 
 function showSplash() {
-  // License nag splash (RenameCheetah pattern). Only shown when unlicensed; the 0.1.0 stub never is.
+  // License nag splash (RenameCheetah pattern). Only shown when unlicensed.
   const splash = new BrowserWindow({
     width: 320, height: 340, resizable: false, minimizable: false, maximizable: false, frame: false, icon: appIcon,
     webPreferences: { nodeIntegration: true, contextIsolation: false }

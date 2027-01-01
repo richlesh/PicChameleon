@@ -40,5 +40,5 @@ sign_app() {
   codesign --verify --deep --strict "$APP" && echo "OK" || echo "FAILED"
 }
 
-sign_app "dist/mac/PicPangolin.app"
-sign_app "dist/mac-arm64/PicPangolin.app"
+sign_app "dist/mac/PicChameleon.app"
+sign_app "dist/mac-arm64/PicChameleon.app"
