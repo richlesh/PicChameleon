@@ -117,6 +117,7 @@ jobs:
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
         arch: [x64, arm64]
     steps:
@@ -190,6 +191,7 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     strategy:
+      fail-fast: false
       matrix:
         arch: [x64, arm64]
     steps:
@@ -259,6 +261,7 @@ jobs:
     permissions:
       contents: write
     strategy:
+      fail-fast: false
       matrix:
         arch: [x64, arm64]
     steps:
@@ -292,7 +295,7 @@ jobs:
           echo "module.exports = { LICENSE_SALT };" >> license.js
 
       - name: Build Linux ${{ matrix.arch }}
-        run: ./node_modules/.bin/electron-builder --linux --${{ matrix.arch }} --publish never
+        run: ./node_modules/.bin/electron-builder --linux deb rpm --${{ matrix.arch }} --publish never
 
       - name: Upload to release
         env:
